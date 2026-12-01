@@ -31,13 +31,14 @@ test('does not bind if spawn fails', async () => {
 });
 
 test('auto-continue and termination are on unless individually opted out', () => {
-    assert.deepEqual(runOptions([]), {autoContinue: true, kill: true, noFocusPause: false});
-    assert.deepEqual(runOptions(['--no-auto-continue']), {autoContinue: false, kill: true, noFocusPause: false});
-    assert.deepEqual(runOptions(['--no-kill']), {autoContinue: true, kill: false, noFocusPause: false});
+    assert.deepEqual(runOptions([]), {autoContinue: true, kill: true, noFocusPause: true});
+    assert.deepEqual(runOptions(['--no-auto-continue']), {autoContinue: false, kill: true, noFocusPause: true});
+    assert.deepEqual(runOptions(['--no-kill']), {autoContinue: true, kill: false, noFocusPause: true});
+    assert.deepEqual(runOptions(['--focus-pause']), {autoContinue: true, kill: true, noFocusPause: false});
     assert.throws(() => runOptions(['--typo']), /Unknown run option/);
 });
 
-for (const [options, expected] of [[[], false], [['--no-focus-pause'], true]]) {
+for (const [options, expected] of [[[], true], [['--focus-pause'], false]]) {
     test(`passes -nowfpause to Warcraft: ${expected}`, async () => {
         const child = mockChild(1234);
         let args;

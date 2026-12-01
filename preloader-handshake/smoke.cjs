@@ -13,16 +13,16 @@ async function main() {
     const [mode, ...rest] = process.argv.slice(2);
     if (mode === 'build' && !rest.length) return build();
     if (mode === 'run') return run(runOptions(rest));
-    throw Error('Usage: node smoke.cjs build | run [--no-auto-continue] [--no-kill] [--no-focus-pause]');
+    throw Error('Usage: node smoke.cjs build | run [--no-auto-continue] [--no-kill] [--focus-pause]');
 }
 
 function runOptions(args) {
-    const allowed = ['--no-auto-continue', '--no-kill', '--no-focus-pause'];
+    const allowed = ['--no-auto-continue', '--no-kill', '--focus-pause'];
     for (const arg of args) {
         if (!allowed.includes(arg)) throw Error(`Unknown run option: ${arg}`);
     }
     return {autoContinue: !args.includes('--no-auto-continue'), kill: !args.includes('--no-kill'),
-        noFocusPause: args.includes('--no-focus-pause')};
+        noFocusPause: !args.includes('--focus-pause')};
 }
 
 function build() {
@@ -114,7 +114,7 @@ async function run(options) {
     }
 }
 
-function launchGame(exe, map, {noFocusPause = false, start = spawn} = {}) {
+function launchGame(exe, map, {noFocusPause = true, start = spawn} = {}) {
     const args = ['-launch', '-editor', '-loadfile', map, '-mapdiff', '1', '-testmapprofile', 'WorldEdit', '-fixedseed', '1'];
     if (noFocusPause) args.push('-nowfpause');
     return new Promise((resolve, reject) => {
