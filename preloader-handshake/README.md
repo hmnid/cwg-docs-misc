@@ -19,4 +19,6 @@ Running requires Windows and Warcraft III. The runner tracks only the child it s
 npm run run -- --no-auto-continue --no-kill
 ```
 
+To keep the single-player test running when the game window loses focus, use `npm run run -- --no-focus-pause`. This passes Warcraft's `-nowfpause` flag. It does not send Enter to a background window.
+
 `WC3_EXE` and `WC3_CUSTOM_MAP_DATA` can override the default game and CustomMapData locations. The smoke test exchanges messages under `CustomMapData/PreloaderHandshake`.

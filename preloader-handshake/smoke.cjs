@@ -13,14 +13,16 @@ async function main() {
     const [mode, ...rest] = process.argv.slice(2);
     if (mode === 'build' && !rest.length) return build();
     if (mode === 'run') return run(runOptions(rest));
-    throw Error('Usage: node smoke.cjs build | run [--no-auto-continue] [--no-kill]');
+    throw Error('Usage: node smoke.cjs build | run [--no-auto-continue] [--no-kill] [--no-focus-pause]');
 }
 
 function runOptions(args) {
+    const allowed = ['--no-auto-continue', '--no-kill', '--no-focus-pause'];
     for (const arg of args) {
-        if (arg !== '--no-auto-continue' && arg !== '--no-kill') throw Error(`Unknown run option: ${arg}`);
+        if (!allowed.includes(arg)) throw Error(`Unknown run option: ${arg}`);
     }
-    return {autoContinue: !args.includes('--no-auto-continue'), kill: !args.includes('--no-kill')};
+    return {autoContinue: !args.includes('--no-auto-continue'), kill: !args.includes('--no-kill'),
+        noFocusPause: args.includes('--no-focus-pause')};
 }
 
 function build() {
@@ -70,7 +72,7 @@ async function run(options) {
     const seen = new Set();
     let outcome, game, advance;
     try {
-        game = await launchGame(exe, map);
+        game = await launchGame(exe, map, options);
         if (options.autoContinue) advance = startAutoContinue(game, exe);
         console.log(`Tracking Warcraft PID ${game.pid}; waiting for Lua events under ${exchange}`);
         let deadline = Date.now() + 180000;
@@ -112,11 +114,12 @@ async function run(options) {
     }
 }
 
-function launchGame(exe, map, start = spawn) {
+function launchGame(exe, map, {noFocusPause = false, start = spawn} = {}) {
+    const args = ['-launch', '-editor', '-loadfile', map, '-mapdiff', '1', '-testmapprofile', 'WorldEdit', '-fixedseed', '1'];
+    if (noFocusPause) args.push('-nowfpause');
     return new Promise((resolve, reject) => {
         const launchTime = Date.now();
-        const child = start(exe, ['-launch', '-editor', '-loadfile', map, '-mapdiff', '1', '-testmapprofile', 'WorldEdit', '-fixedseed', '1'],
-            {cwd: path.dirname(exe), stdio: 'ignore', detached: true});
+        const child = start(exe, args, {cwd: path.dirname(exe), stdio: 'ignore', detached: true});
         let error, exit;
         child.once('error', cause => { error = cause; reject(cause); });
         child.once('exit', (code, signal) => { exit = signal ?? code ?? 'unknown status'; });
