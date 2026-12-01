@@ -1,0 +1,10 @@
+{
+  "name": "preloader-handshake",
+  "private": true,
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "build": "node smoke.cjs build",
+    "run": "node smoke.cjs run",
+    "test": "node --test smoke.test.cjs ../mpqreader.test.cjs"
+  }
+}
