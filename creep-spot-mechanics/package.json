@@ -1,0 +1,10 @@
+{
+  "name": "creep-spot-mechanics",
+  "private": true,
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "build": "node suite.cjs build",
+    "run": "node suite.cjs run",
+    "test": "node --test suite.test.cjs"
+  }
+}

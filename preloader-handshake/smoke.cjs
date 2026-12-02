@@ -35,17 +35,17 @@ function build() {
     const runDir = path.join(buildDir, id);
     fs.mkdirSync(runDir);
     const map = path.join(runDir, mapName);
-    packMap(template, map, script);
+    packMap(template, map, script, 'Preloader Handshake Smoke');
     fs.writeFileSync(path.join(buildDir, 'latest.json'), JSON.stringify({id, tag}) + '\n');
     console.log(`Built ${map}\nRun it with: npm run run`);
 }
 
-function packMap(template, map, script) {
+function packMap(template, map, script, title) {
     const info = readFile(template, 'war3map.w3i');
     const end = info.indexOf(0, 28);
     if (info.readUInt32LE(0) !== 39 || end < 28 || info.toString('utf8', 28, end) !== 'TRIGSTR_001')
         throw Error('Unexpected map template');
-    const renamed = Buffer.concat([info.subarray(0, 28), Buffer.from('Preloader Handshake Smoke\0'), info.subarray(end + 1)]);
+    const renamed = Buffer.concat([info.subarray(0, 28), Buffer.from(title + '\0'), info.subarray(end + 1)]);
     replaceFiles(template, map, [
         {name: 'war3map.lua', data: Buffer.from(script)},
         {name: 'war3map.w3i', data: renamed},
@@ -162,8 +162,9 @@ function readEvent(exchange, id, event) {
     }
 }
 
-function publish(exchange, tag) {
-    const file = path.join(exchange, 'ack-0001.pld');
+function publish(exchange, tag, sequence = 1) {
+    if (!Number.isInteger(sequence) || sequence < 1 || sequence > 9999) throw Error('Invalid checkpoint number.');
+    const file = path.join(exchange, `ack-${String(sequence).padStart(4, '0')}.pld`);
     const temporary = file + '.tmp';
     const jass = [
         'function PreloadFiles takes nothing returns nothing',
@@ -190,4 +191,4 @@ function findWarcraft() {
 }
 
 if (require.main === module) main().catch(error => { console.error(error.message); process.exitCode = 1; });
-module.exports = {launchGame, runOptions};
+module.exports = {launchGame, runOptions, startAutoContinue, packMap, publish, documents, findWarcraft};
