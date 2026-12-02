@@ -4,18 +4,34 @@
 
 Warcraft III uses native creep spots to find peers for certain call-for-help behavior. On an RPG map that continually replaces neutral-hostile creeps, old spots can remain in the engine's list even after every member is gone. Parts of the damage path walk that list, including the empty entries. A map author needs to know when a replacement can join an existing spot, whether resurrection avoids creating a new one, and when a stationary anchor actually helps. This project tests those mechanics, not CPU impact.
 
-## What we know so far
+## How Warcraft III creep spots work
 
-Observed on Warcraft III x64 `3.0.1.24371`. Keep disassembly findings, live observations, and controlled test results distinct.
+A **creep spot** (`CCreepSpot`) is a native engine record that groups creeps for call-for-help behavior. It is not a map region or a spawn point. Each spot has **12 fixed member slots**, numbered `0–11`. A slot identifies a unit by its **presence index and birth tag**. The mechanics below were tested on Warcraft III x64 `3.0.1.24371`.
 
-- **Capacity: 12 units per creep spot.** A spot is an engine record, not a map spawn or region. Its 12 fixed member slots are numbered `0–11`. Each slot stores a presence index and birth tag; the index alone is not a unit identity.
-- **Admission uses current position.** On the traced path, eligible Neutral Hostile units are assigned to the closest nonfull spot with a resolvable member and a squared native distance below the configured limit. The distance is computed from the **current pathing position of the first resolvable member in physical slot order**. The observed setting was 26 pathing cells (832 world units); this is not an aggro radius. If no spot qualifies, a new one is appended.
-- **Full means the stored member count equals 12.** The engine skips a full spot before checking distance; it does not recount resolvable members for this decision. The next unit joins another qualifying spot or starts a new one.
-- **Leaving a spot clears the unit's reference, not the record.** The native removal handler clears the matching slot's presence index and birth tag and decrements the stored member count. It does not shift the remaining members. In the synthetic tests, `RemoveUnit` cleared membership, and membership was already gone at the first checkpoint after `KillUnit`, while the dead unit still existed. We did not observe the exact removal tick. Moving a living member beyond 26 cells did not remove it; the distance check is for admission, not a leash that evicts members.
-- **An entirely empty spot stays on the list.** It has no reference member, so normal admission skips it. A vacancy in a spot that still has a resolvable member can be reused.
-- **Same-unit resurrection can rejoin a different spot.** In the [same-owner control](reports/synthetic-24371.md#same-owner-controls), the Gnoll's birth-tagged reference was absent by the first post-kill read. After raising the same Gnoll, Warcraft placed it in the caster's nearby spot, not its original empty spot. No spot was allocated during that raise. What happens when no nearby spot qualifies is still open.
+### Joining a spot
 
-### Map-side workaround: anchors
+When an eligible Neutral Hostile unit enters the admission routine, Warcraft:
+
+1. **Skips full spots.** A spot is full when its stored member count equals **12**. The engine does not recount resolvable members for this check.
+2. **Finds the first resolvable member** in slot order. If none resolves, it skips the spot—even if all 12 slots are free.
+3. **Measures from that member's current pathing position**, not its spawn point, the camp center, or the nearest member. On the tested build, it chooses the closest qualifying spot **strictly below 26 pathing cells** (832 world units). In the controlled test, **25.984 cells joined; 26.000 and 26.008 created new spots**.
+4. **Fills the first unset or unresolvable slot** in the chosen spot. If no spot qualifies, it creates a new one.
+
+### Leaving a spot
+
+The native removal handler clears the matching slot's presence index and birth tag and **decrements the stored member count**. It does **not** shift other members into earlier slots.
+
+- **Removal:** `RemoveUnit` cleared the unit's membership in the test.
+- **Death:** Membership was gone by the first checkpoint after `KillUnit`, while the corpse still existed. The exact removal tick wasn't observed.
+- **Movement:** Moving a living member beyond 26 cells did **not** remove it. The distance limit is an **admission rule**, not a leash.
+
+### Empty spots and resurrection
+
+When the last member leaves, **the empty record stays on the engine's list**. Normal admission skips it because it has no member to measure from. The relevant damage scan still checks it, so repeated wipes and replacements can grow the list without increasing the number of occupied spots.
+
+In the [resurrection test](reports/synthetic-24371.md#regression-suite), the **same Gnoll** came back and joined a **different, already-existing spot**. Its original spot stayed empty, and the raise itself did not allocate a new spot. What happens on a raise with **no qualifying spot nearby** is still untested.
+
+## Map-side workaround: anchors
 
 An anchor is an ordinary unit placed by the map, not a native creep-spot concept. A stationary unit in slot 0 keeps the reference position fixed while it remains resolvable and uses one of the 12 slots. The synthetic test verified that this admitted a fresh creep where a late anchor did not: an earlier vacancy could be filled by an ordinary creep, which then became the reference and moved away. This does not establish coverage for every CWG camp. See the [leak and workarounds memo](leak-and-workarounds.md) for placement and verification guidance.
 
