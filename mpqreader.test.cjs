@@ -5,7 +5,7 @@ const path = require('node:path');
 const test = require('node:test');
 const {readFile, replaceFiles} = require('./mpqreader.cjs');
 
-const template = path.join(__dirname, 'crash-on-load-setvisible/lua-example/HideAndSpawnLua.w3x');
+const template = path.join(__dirname, 'fixtures/lua-map-template.w3x');
 
 test('replaces Lua in a map copy and retains unrelated entries', t => {
     const output = temporaryMap(t);

@@ -10,7 +10,9 @@ A **creep spot** (`CCreepSpot`) is a native engine record that groups creeps for
 
 ### Joining a spot
 
-When an eligible Neutral Hostile unit enters the admission routine, Warcraft:
+**Assignment can happen inside the `CreateUnit` native, before it returns to the map script (Lua or JASS).** On the traced creation path, the engine attempts admission for a Neutral Hostile unit that passes its eligibility checks. The same unit can also be admitted again on resurrection, as observed in the test below. Moving a living member did not trigger reassignment in the controlled test.
+
+During admission, Warcraft:
 
 1. **Skips full spots.** A spot is full when its stored member count equals **12**. The engine does not recount resolvable members for this check.
 2. **Finds the first resolvable member** in slot order. If none resolves, it skips the spot—even if all 12 slots are free.
@@ -65,7 +67,7 @@ npm run build
 npm run run
 ```
 
-No `npm install` or external map-tools checkout is needed. Each build creates a map and read-only native helper in `build/<run-id>/`. Each run ID is single-use. The defaults match the smoke runner: try Enter only in the foreground test window, keep simulation running after focus loss, and terminate only the client the runner launched. Opt out with `--no-auto-continue`, `--focus-pause`, or `--no-kill` after `npm run run --`.
+No `npm install` or external map-tools checkout is needed. The build uses the [shared Lua map template](../fixtures/lua-map-template.w3x). Each build creates a map and read-only native helper in `build/<run-id>/`. Each run ID is single-use. The defaults match the smoke runner: try Enter only in the foreground test window, keep simulation running after focus loss, and terminate only the client the runner launched. Opt out with `--no-auto-continue`, `--focus-pause`, or `--no-kill` after `npm run run --`.
 
 The runner never attaches to an existing game or follows a handoff. It waits for the first in-map checkpoint under `CustomMapData/CreepSpotTest` and verifies the exact spawned PID, creation time, executable, same owner and supported PE build before reading creep spots. Each checkpoint captures spot count and membership, including empty records; populated slots list the physical slot, birth-tagged identity, rawcode, and native pathing coordinates where resolved. It acknowledges only after a checked read. No elevation, game-memory writes, or save access are used. See [the handshake and cache experiment](../preloader-handshake/protocol.md).
 

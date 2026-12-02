@@ -27,7 +27,7 @@ function build() {
     if (!fs.existsSync(csc)) throw Error('Requires the Windows x64 .NET Framework C# compiler.');
     execFileSync(csc, ['/nologo', '/platform:x64', '/r:System.Web.Extensions.dll', `/out:${path.join(dir, probeName)}`,
         path.join(__dirname, 'CreepSpotProbe.cs')], {stdio: 'inherit', windowsHide: true, timeout: 30000});
-    const template = path.join(__dirname, '../crash-on-load-setvisible/lua-example/HideAndSpawnLua.w3x');
+    const template = path.join(__dirname, '../fixtures/lua-map-template.w3x');
     const source = fs.readFileSync(path.join(__dirname, 'suite.lua'), 'utf8');
     const script = source.replaceAll('@RUN_ID@', id).replaceAll('@RUN_TAG@', String(tag(id)));
     packMap(template, path.join(dir, mapName), script, 'Creep Spot Mechanics');

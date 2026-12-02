@@ -26,7 +26,7 @@ function runOptions(args) {
 }
 
 function build() {
-    const template = path.join(__dirname, '../crash-on-load-setvisible/lua-example/HideAndSpawnLua.w3x');
+    const template = path.join(__dirname, '../fixtures/lua-map-template.w3x');
     const id = randomBytes(12).toString('hex');
     const tag = parseInt(id.slice(0, 7), 16) + 1;
     const script = fs.readFileSync(path.join(__dirname, 'preload-smoke.lua'), 'utf8')
