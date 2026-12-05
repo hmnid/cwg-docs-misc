@@ -37,8 +37,12 @@ Both workloads accept 1–1,000,000 iterations and wait 50 ms of game time betwe
 
 Use the 50,000-pair default or give both commands the same explicit count, in separate fresh matches. Only one workload is allowed per match. Delaying the camp puts it behind any leaked empty spots: the native damage lookup stops at the first matching spot, so a camp spawned before churn could hide the leak’s combat cost.
 
-## Build
+## Download a build
 
-From this directory, run `node build.cjs` with Node.js 20+. Copy `build/Creep_Spot_Leak_Demo_V10.w3x` to a Warcraft III Maps folder for manual play. The builder uses the template and MPQ tools in this repository. To run the offline Lua tests, run `npm install` and then `npm test`.
+Open the [Build Creep Spot Leak Demo workflow](https://github.com/hmnid/cwg-docs-misc/actions/workflows/creep-spot-leak-demo.yml), select a successful `main` run, and download **Creep-Spot-Leak-Demo** from **Artifacts**. Unzip it and copy the `.w3x` into your Warcraft III Maps folder. GitHub requires sign-in to download workflow artifacts. Builds are retained for 90 days; they are not GitHub Releases.
+
+## Build locally
+
+From this directory, run `node build.cjs` with Node.js 20+. Copy `build/Creep_Spot_Leak_Demo_V10.w3x` to a Warcraft III Maps folder for manual play. The builder uses the template and MPQ tools in this repository. To run the offline Lua tests, run `npm ci` and then `npm test`.
 
 See [Creep Spot Mechanics](../creep-spot-mechanics/) for the separate native occupancy tests. Those results establish the underlying mechanic; this demo does not itself count native spots or collect frame timings.

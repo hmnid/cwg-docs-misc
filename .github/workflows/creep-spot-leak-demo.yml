@@ -1,0 +1,42 @@
+name: Build Creep Spot Leak Demo
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/creep-spot-leak-demo.yml'
+      - 'creep-spot-leak-demo/**'
+      - 'fixtures/lua-map-template.w3x'
+      - 'mpqreader.cjs'
+  pull_request:
+    paths:
+      - '.github/workflows/creep-spot-leak-demo.yml'
+      - 'creep-spot-leak-demo/**'
+      - 'fixtures/lua-map-template.w3x'
+      - 'mpqreader.cjs'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: creep-spot-leak-demo
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm test
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Creep-Spot-Leak-Demo
+          path: creep-spot-leak-demo/build/*.w3x
+          if-no-files-found: error
+          retention-days: 90
