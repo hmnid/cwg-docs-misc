@@ -1,0 +1,10 @@
+{
+  "name": "creep-spot-leak-demo",
+  "private": true,
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "build": "node build.cjs",
+    "test": "npm run build && node --test demo.test.cjs"
+  },
+  "devDependencies": { "fengari": "0.1.4" }
+}
